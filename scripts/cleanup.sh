@@ -24,13 +24,20 @@ if [[ -z "${TARGET_PROJECT}" || "${TARGET_PROJECT}" == "(unset)" ]]; then
     read -r -p "👉 Ingresa el PROJECT_ID del taller que deseas limpiar (o presiona Enter para omitir pasos de GCP): " TARGET_PROJECT
 fi
 
-# 1. Deshabilitar la API de Vertex AI para cortar cualquier llamada futura
+# 1. Deshabilitar la API de Vertex AI (con confirmación explícita para proteger proyectos compartidos)
 if [[ -n "${TARGET_PROJECT}" && "${TARGET_PROJECT}" != "(unset)" ]]; then
-    echo -e "${CYAN}[1/3] Deshabilitando Vertex AI API (aiplatform.googleapis.com) en '${TARGET_PROJECT}'...${NC}"
-    if gcloud services disable aiplatform.googleapis.com --project="${TARGET_PROJECT}" --force; then
-        echo -e "${GREEN}[✓] API aiplatform.googleapis.com deshabilitada correctamente.${NC}"
+    echo -e "${YELLOW}[!] Si '${TARGET_PROJECT}' es un proyecto compartido o personal que usas para otras tareas, responde 'N'.${NC}"
+    read -r -p "❓ [1/3] ¿Deseas deshabilitar Vertex AI API (aiplatform.googleapis.com) en '${TARGET_PROJECT}'? [y/N]: " CONFIRM_DISABLE_API
+    CONFIRM_DISABLE_API="${CONFIRM_DISABLE_API:-N}"
+    if [[ "${CONFIRM_DISABLE_API}" =~ ^[Yy]$ ]]; then
+        echo -e "${CYAN}[1/3] Deshabilitando Vertex AI API (aiplatform.googleapis.com) en '${TARGET_PROJECT}'...${NC}"
+        if gcloud services disable aiplatform.googleapis.com --project="${TARGET_PROJECT}" --force; then
+            echo -e "${GREEN}[✓] API aiplatform.googleapis.com deshabilitada correctamente.${NC}"
+        else
+            echo -e "${YELLOW}[!] No se pudo deshabilitar aiplatform.googleapis.com (es posible que ya esté deshabilitada o el proyecto no exista).${NC}"
+        fi
     else
-        echo -e "${YELLOW}[!] No se pudo deshabilitar aiplatform.googleapis.com (es posible que ya esté deshabilitada o el proyecto no exista).${NC}"
+        echo -e "${YELLOW}[1/3] Conservaste aiplatform.googleapis.com habilitada en '${TARGET_PROJECT}'.${NC}"
     fi
 else
     echo -e "${YELLOW}[1/3] Omitiendo deshabilitación de API (sin proyecto especificado).${NC}"
