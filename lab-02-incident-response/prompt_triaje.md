@@ -32,6 +32,6 @@ Genera el script de contención con los **comandos `gcloud` exactos y listos par
 
 ## 4. Recomendaciones de Hardening Post-Mortem en GCP
 Explica brevemente 3 controles preventivos nativos de GCP que habrían evitado este incidente:
-- Políticas de Organización (` constraints/iam.disableServiceAccountKeyCreation`).
+- Políticas de Organización (`constraints/iam.disableServiceAccountKeyCreation`).
 - **Workload Identity Federation (WIF)** en lugar de llaves JSON estáticas para CI/CD.
 - **VPC Service Controls (VPC-SC)** para impedir la exfiltración de buckets PCI desde IPs externas como `185.220.101.47`.
