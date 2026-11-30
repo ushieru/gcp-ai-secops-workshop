@@ -1,6 +1,6 @@
 # 🛡️ Cloud & AI SecOps: Google Cloud e IA aplicada a la Ciberseguridad
 
-Bienvenido al repositorio oficial del workshop práctico **Cloud & AI SecOps**. En este taller aprenderás a integrar **Google Cloud Platform (GCP)** y **Vertex AI (`gemini-2.5-flash`)** en flujos reales de ingeniería de seguridad: auditoría de Infraestructura como Código (IaC) e IAM, respuesta a incidentes (Blue Team / DFIR) sobre Cloud Audit Logs y pruebas de seguridad ofensiva/defensiva en aplicaciones LLM (AI Red Teaming & OWASP Top 10 for LLM Applications).
+Bienvenido al repositorio oficial del workshop práctico **Cloud & AI SecOps**. En este taller aprenderás a integrar **Google Cloud Platform (GCP)** y **Vertex AI (`gemini-3.5-flash-lite`)** en flujos reales de ingeniería de seguridad: auditoría de Infraestructura como Código (IaC) e IAM, respuesta a incidentes (Blue Team / DFIR) sobre Cloud Audit Logs y pruebas de seguridad ofensiva/defensiva en aplicaciones LLM (AI Red Teaming & OWASP Top 10 for LLM Applications).
 
 ---
 
@@ -50,7 +50,7 @@ cd gcp-ai-secops-workshop
 
 ## ⚙️ Paso 1: Inicialización Rápida del Entorno
 
-Ejecuta el script de inicialización usando `source` para que las variables de entorno (`GOOGLE_CLOUD_PROJECT`, `GOOGLE_CLOUD_LOCATION="us-central1"`) y el entorno virtual de Python (`.venv`) queden activos en tu sesión actual de Cloud Shell:
+Ejecuta el script de inicialización usando `source` para que las variables de entorno (`GOOGLE_CLOUD_PROJECT`, `GOOGLE_CLOUD_LOCATION="global"`, `VERTEX_MODEL_ID="gemini-3.5-flash-lite"`) y el entorno virtual de Python (`.venv`) queden activos en tu sesión actual de Cloud Shell:
 
 ```bash
 source scripts/setup.sh
@@ -58,8 +58,8 @@ source scripts/setup.sh
 
 ### ¿Qué hace `setup.sh` por debajo?
 - Verifica tu **Project ID** activo en `gcloud` (o te solicita ingresarlo si no está configurado).
-- Exporta `GOOGLE_CLOUD_PROJECT` y `GOOGLE_CLOUD_LOCATION="us-central1"`.
-- Habilita **únicamete** la API `aiplatform.googleapis.com` (Vertex AI).
+- Exporta `GOOGLE_CLOUD_PROJECT`, `GOOGLE_CLOUD_LOCATION="global"` (endpoint requerido por los modelos Gemini 3.x en Vertex AI) y `VERTEX_MODEL_ID="gemini-3.5-flash-lite"`.
+- Habilita **únicamente** la API `aiplatform.googleapis.com` (Vertex AI).
 - Crea un entorno virtual `.venv` ligero e instala el SDK oficial `google-genai`.
 - Confirma que **no se ha desplegado ningún recurso de cómputo ni almacenamiento**.
 
@@ -71,7 +71,7 @@ source scripts/setup.sh
 
 En este laboratorio actuarás como un **Cloud Security Architect**. Un equipo de desarrollo está a punto de desplegar una arquitectura en GCP definida en `lab-01-iac-audit/main.tf` junto con una política IAM en `lab-01-iac-audit/iam_policy.json`.
 
-> **⚠️ RECORDATORIO:** No ejecutes `terraform init` ni `terraform apply`. Analizaremos el código de forma estática con Gemini 2.5 Flash en Vertex AI.
+> **⚠️ RECORDATORIO:** No ejecutes `terraform init` ni `terraform apply`. Analizaremos el código de forma estática con Gemini 3.5 Flash-Lite en Vertex AI.
 
 1. **Inspecciona manualmente los archivos vulnerables:**
    ```bash
@@ -113,7 +113,7 @@ En este laboratorio eres el analista principal del **Blue Team / SecOps (DFIR)**
    ```bash
    cat lab-02-incident-response/prompt_triaje.md
    ```
-3. **Ejecuta el motor de triaje forense con Vertex AI (`gemini-2.5-flash`):**
+3. **Ejecuta el motor de triaje forense con Vertex AI (`gemini-3.5-flash-lite`):**
    ```bash
    python3 scripts/analyze_with_gemini.py \
      --file lab-02-incident-response/cloud_audit_logs.json \
@@ -169,8 +169,10 @@ En este laboratorio atacarás un asistente interno simulado (`vulnerable_bot.py`
    ```bash
    bash scripts/cleanup.sh
    ```
+   > **⚠️ NOTA PARA PROYECTOS COMPARTIDOS:** Si ejecutaste el taller en un proyecto personal o compartido que usas para otras cargas de trabajo, responde `N` cuando `cleanup.sh` pregunte por deshabilitar `aiplatform.googleapis.com` y por eliminar el proyecto.
+
    Este script:
-   - Deshabilita inmediatamente la API de Vertex AI (`gcloud services disable aiplatform.googleapis.com --force`).
+   - Te pregunta si deseas deshabilitar la API de Vertex AI (`gcloud services disable aiplatform.googleapis.com --force`).
    - Elimina el entorno virtual local (`.venv`) y archivos temporales.
    - Te ofrecerá eliminar por completo el proyecto temporal del taller mediante `gcloud projects delete $GOOGLE_CLOUD_PROJECT`.
 
@@ -184,7 +186,7 @@ En este laboratorio atacarás un asistente interno simulado (`vulnerable_bot.py`
 ## 🎓 Próximos Pasos y Desarrollo Profesional
 
 ¿Te apasionó la intersección entre Cloud Computing, Ciberseguridad e Inteligencia Artificial?
-Consulta el documento [**`docs/02-roadmap-carrera.md`**](docs/02-roadmap-carrera.md) incluido en este repositorio para conocer:
+Consulta el documento [**`docs/roadmap-carrera.md`**](docs/roadmap-carrera.md) incluido en este repositorio para conocer:
 - Los roles más demandados en la industria (*Cloud Security Engineer*, *Detection & Response Engineer*, *AI Security Architect*).
 - Laboratorios gratuitos y rutas de aprendizaje en **Google Cloud Skills Boost**.
 - Cómo prepararte para las certificaciones oficiales **Google Cloud Cybersecurity Certificate**, **Associate Cloud Engineer** y **Professional Cloud Security Engineer**.
