@@ -49,40 +49,50 @@ else
 fi
 
 # 2. Exportar variables de entorno para el SDK google-genai en modo Vertex AI
+# Nota: Los modelos Gemini 3.x en Vertex AI requieren el endpoint "global".
 export GOOGLE_CLOUD_PROJECT="${CURRENT_PROJECT}"
-export GOOGLE_CLOUD_LOCATION="us-central1"
+export GOOGLE_CLOUD_LOCATION="global"
 export GOOGLE_GENAI_USE_VERTEXAI="true"
+export VERTEX_MODEL_ID="${VERTEX_MODEL_ID:-gemini-3.5-flash-lite}"
 
 echo -e "${CYAN}[*] Variables exportadas:${NC}"
 echo -e "    GOOGLE_CLOUD_PROJECT=${GREEN}${GOOGLE_CLOUD_PROJECT}${NC}"
 echo -e "    GOOGLE_CLOUD_LOCATION=${GREEN}${GOOGLE_CLOUD_LOCATION}${NC}"
+echo -e "    VERTEX_MODEL_ID=${GREEN}${VERTEX_MODEL_ID}${NC}"
 
-# 3. Habilitar únicamente la API de Vertex AI (aiplatform.googleapis.com)
-echo -e "${CYAN}[*] Habilitando únicamente la API de Vertex AI (aiplatform.googleapis.com)...${NC}"
+# 3. Habilitar la API de Vertex AI (aiplatform.googleapis.com) y APIs recomendadas del panel (Agent Identity API)
+echo -e "${CYAN}[*] Habilitando la API de Vertex AI (aiplatform.googleapis.com)...${NC}"
 if ! gcloud services enable aiplatform.googleapis.com --project="${GOOGLE_CLOUD_PROJECT}"; then
     echo -e "${RED}[ERROR] No se pudo habilitar aiplatform.googleapis.com. Verifica que tu proyecto tenga una cuenta de facturación (créditos educativos) vinculada.${NC}"
     return 1 2>/dev/null || exit 1
 fi
 
+echo -e "${CYAN}[*] Habilitando Agent Identity API (agentidentity.googleapis.com) para el panel de Vertex AI...${NC}"
+gcloud services enable agentidentity.googleapis.com --project="${GOOGLE_CLOUD_PROJECT}" 2>/dev/null || \
+    echo -e "${YELLOW}[i] Nota: 'agentidentity.googleapis.com' es opcional para este taller (solo se usa si despliegas agentes en Vertex AI Agent Engine). El SDK google-genai funcionará al 100% con aiplatform.googleapis.com.${NC}"
+
 # 4. Crear entorno virtual ligero (.venv) e instalar google-genai
 VENV_DIR=".venv"
 echo -e "${CYAN}[*] Configurando entorno virtual ligero en '${VENV_DIR}'...${NC}"
-if [[ ! -d "${VENV_DIR}" ]]; then
-    python3 -m venv "${VENV_DIR}"
+if [[ ! -f "${VENV_DIR}/bin/activate" ]]; then
+    if ! python3 -m venv "${VENV_DIR}"; then
+        echo -e "${RED}[ERROR] No se pudo crear el entorno virtual en '${VENV_DIR}'. Verifica que python3-venv esté disponible.${NC}"
+        return 1 2>/dev/null || exit 1
+    fi
 fi
 
 # shellcheck disable=SC1091
 source "${VENV_DIR}/bin/activate"
 
 echo -e "${CYAN}[*] Instalando SDK oficial 'google-genai'...${NC}"
-pip install --upgrade --quiet pip
-pip install --upgrade --quiet google-genai
+"${VENV_DIR}/bin/pip" install --upgrade --quiet pip
+"${VENV_DIR}/bin/pip" install --upgrade --quiet google-genai
 
 echo ""
 echo -e "${GREEN}======================================================================${NC}"
 echo -e "${GREEN}✅ ENTORNO LISTO Y VERIFICADO PARA EL WORKSHOP CLOUD & AI SECOPS${NC}"
 echo -e "${GREEN}   • Proyecto GCP activo : ${GOOGLE_CLOUD_PROJECT}${NC}"
-echo -e "${GREEN}   • Región Vertex AI    : ${GOOGLE_CLOUD_LOCATION}${NC}"
-echo -e "${GREEN}   • Modelo configurado  : gemini-2.5-flash (vía Vertex AI ADC)${NC}"
+echo -e "${GREEN}   • Endpoint Vertex AI  : ${GOOGLE_CLOUD_LOCATION}${NC}"
+echo -e "${GREEN}   • Modelo configurado  : ${VERTEX_MODEL_ID} (vía Vertex AI ADC)${NC}"
 echo -e "${GREEN}   • Recursos de cómputo : 0 desplegados (Análisis 100% estático)${NC}"
 echo -e "${GREEN}======================================================================${NC}"
