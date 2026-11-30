@@ -1,0 +1,43 @@
+{
+  "version": 1,
+  "etag": "BwY7xK9mN2p=",
+  "bindings": [
+    {
+      "role": "roles/owner",
+      "members": [
+        "user:cto@empresa-ejemplo.com",
+        "serviceAccount:prod-deployment-admin@proj-finanzas-prod.iam.gserviceaccount.com"
+      ]
+    },
+    {
+      "role": "roles/iam.serviceAccountTokenCreator",
+      "members": [
+        "group:all-contractors-and-interns@empresa-ejemplo.com"
+      ]
+    },
+    {
+      "role": "roles/iam.serviceAccountUser",
+      "members": [
+        "group:all-contractors-and-interns@empresa-ejemplo.com"
+      ]
+    },
+    {
+      "role": "roles/iam.serviceAccountKeyAdmin",
+      "members": [
+        "group:dev-frontend-team@empresa-ejemplo.com"
+      ]
+    },
+    {
+      "role": "roles/resourcemanager.projectIamAdmin",
+      "members": [
+        "user:consultor.externo.temporal@gmail.com"
+      ]
+    },
+    {
+      "role": "roles/viewer",
+      "members": [
+        "domain:empresa-ejemplo.com"
+      ]
+    }
+  ]
+}
