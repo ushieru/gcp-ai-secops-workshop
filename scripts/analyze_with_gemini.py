@@ -4,7 +4,7 @@ Cloud & AI SecOps Workshop - Motor de Análisis de Seguridad con Vertex AI
 =========================================================================
 Este script utiliza exclusivamente el SDK oficial `google-genai` conectado a
 Vertex AI (`vertexai=True`) mediante Application Default Credentials (ADC)
-de Google Cloud Shell y el modelo `gemini-2.5-flash`.
+de Google Cloud Shell y el modelo `gemini-3.5-flash-lite` (endpoint `global`).
 
 Ejemplos de uso:
   python3 scripts/analyze_with_gemini.py \
@@ -35,7 +35,7 @@ except ImportError:
     )
     sys.exit(1)
 
-MODEL_ID = "gemini-2.5-flash"
+MODEL_ID = os.environ.get("VERTEX_MODEL_ID", "gemini-3.5-flash-lite")
 
 MODE_SYSTEM_INSTRUCTIONS = {
     "audit": (
@@ -106,7 +106,7 @@ def read_text_file(file_path: str, label: str) -> str:
 
 def parse_args() -> argparse.Namespace:
     parser = argparse.ArgumentParser(
-        description="Analizador Cloud & AI SecOps impulsado por Vertex AI (gemini-2.5-flash)"
+        description=f"Analizador Cloud & AI SecOps impulsado por Vertex AI ({MODEL_ID})"
     )
     parser.add_argument(
         "--file",
@@ -133,9 +133,9 @@ def parse_args() -> argparse.Namespace:
 def main() -> None:
     args = parse_args()
 
-    # Resolver proyecto y región garantizando conexión a Vertex AI
+    # Resolver proyecto y endpoint garantizando conexión a Vertex AI
     project_id = resolve_gcp_project()
-    location = os.environ.get("GOOGLE_CLOUD_LOCATION", "us-central1")
+    location = os.environ.get("GOOGLE_CLOUD_LOCATION", "global").strip() or "global"
 
     prompt_path = args.prompt or DEFAULT_PROMPTS_BY_MODE.get(args.mode)
     if not prompt_path:
@@ -152,7 +152,7 @@ def main() -> None:
     print(" 🛡️  CLOUD & AI SECOPS ANALYZER - GOOGLE CLOUD VERTEX AI")
     print("=" * 78 + "\033[0m")
     print(f" • Proyecto GCP  : \033[0;32m{project_id}\033[0m")
-    print(f" • Región Vertex : \033[0;32m{location}\033[0m")
+    print(f" • Endpoint IA   : \033[0;32m{location}\033[0m")
     print(f" • Modelo IA     : \033[0;32m{MODEL_ID} (vertexai=True)\033[0m")
     print(f" • Modo SecOps   : \033[1;33m{args.mode.upper()}\033[0m")
     print(f" • Artefacto     : {args.file}")
@@ -163,8 +163,8 @@ def main() -> None:
     # Inicialización obligatoria del cliente usando Vertex AI y credenciales ADC
     client = genai.Client(
         vertexai=True,
-        project=os.environ.get("GOOGLE_CLOUD_PROJECT"),
-        location=os.environ.get("GOOGLE_CLOUD_LOCATION", "us-central1"),
+        project=project_id,
+        location=location,
     )
 
     combined_user_input = (
@@ -187,18 +187,19 @@ def main() -> None:
         )
     except Exception as exc:
         print(
-            f"\033[0;31m[ERROR DE VERTEX AI] Falló la invocación a {MODEL_ID} en Vertex AI:\n"
+            f"\033[0;31m[ERROR DE VERTEX AI] Falló la invocación a {MODEL_ID} en Vertex AI ({location}):\n"
             f"{exc}\n\n"
             "Sugerencias de diagnóstico:\n"
             "  1. Verifica que ejecutaste: source scripts/setup.sh\n"
-            "  2. Confirma que la API aiplatform.googleapis.com está habilitada en tu proyecto.\n"
-            "  3. Si Cloud Shell solicita autorización, haz clic en 'Authorize'.\033[0m",
+            "  2. Confirma que GOOGLE_CLOUD_LOCATION=\"global\" para modelos Gemini 3.x.\n"
+            "  3. Confirma que la API aiplatform.googleapis.com está habilitada en tu proyecto.\n"
+            "  4. Si Cloud Shell solicita autorización, haz clic en 'Authorize'.\033[0m",
             file=sys.stderr,
         )
         sys.exit(1)
 
     print("\033[0;32m" + "=" * 78)
-    print(" 📋 REPORTE DE SEGURIDAD GENERADO POR GEMINI 2.5 FLASH (VERTEX AI)")
+    print(f" 📋 REPORTE DE SEGURIDAD GENERADO POR {MODEL_ID.upper()} (VERTEX AI)")
     print("=" * 78 + "\033[0m\n")
     print(response.text)
     print("\n\033[0;36m" + "=" * 78)
