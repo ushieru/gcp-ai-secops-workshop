@@ -42,7 +42,7 @@ Bienvenido al repositorio oficial del workshop práctico **Cloud & AI SecOps**. 
 4. **Clona este repositorio y entra al directorio:**
 
 ```bash
-git clone https://github.com/tu-organizacion/gcp-ai-secops-workshop.git
+git clone https://github.com/ushieru/gcp-ai-secops-workshop.git
 cd gcp-ai-secops-workshop
 ```
 
